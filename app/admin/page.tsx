@@ -1,9 +1,12 @@
 'use client'
 import { useCoop } from '@/lib/useCoop'
+import { useAuth } from '@/lib/useAuth'
 import { kg, fcfa } from '@/lib/format'
 
 export default function Admin() {
   const { coops, loading, error } = useCoop()
+  const { role } = useAuth()
+  if (role !== 'admin') return <p className="p-4 font-semibold text-stone-600">Accès réservé à l’équipe Burok Senegal.</p>
   if (error) return <p className="p-4 font-semibold text-red-600">Erreur Supabase : {error}</p>
   if (loading) return <p className="p-4 text-stone-500">Chargement…</p>
 
