@@ -1,11 +1,25 @@
 'use client'
+import { useEffect, useState } from 'react'
+import { supabase } from '@/lib/supabase'
 import { useCoop } from '@/lib/useCoop'
 import { useAuth } from '@/lib/useAuth'
 import { kg, fcfa } from '@/lib/format'
 
+const MOYENS = ['Wave', 'Orange Money', 'Espèces', 'Autre']
+
 export default function Admin() {
   const { coops, loading, error } = useCoop()
   const { role } = useAuth()
+  const [pay, setPay] = useState<{ moyen: string; montant_fcfa: number }[]>([])
+
+  useEffect(() => {
+    if (role !== 'admin') return
+    supabase
+      .from('paiements')
+      .select('moyen,montant_fcfa')
+      .then(({ data }) => setPay((data ?? []) as { moyen: string; montant_fcfa: number }[]))
+  }, [role])
+
   if (role !== 'admin') return <p className="p-3 font-semibold text-stone-600 md:p-4">Accès réservé à l’équipe CASA ART S.U.A.R.L.</p>
   if (error) return <p className="p-3 font-semibold text-red-600 md:p-4">Erreur Supabase : {error}</p>
   if (loading) return <p className="p-3 text-stone-500 md:p-4">Chargement…</p>
@@ -14,12 +28,17 @@ export default function Admin() {
   const stock = coops.reduce((a, c) => a + c.stock_kg, 0)
   const livre = coops.reduce((a, c) => a + c.kg_livre_total, 0)
   const aPayer = coops.reduce((a, c) => a + Number(c.total_a_payer), 0)
+  const dejaPaye = coops.reduce((a, c) => a + Number(c.total_paye), 0)
   const kpi = [
-    ['Zones de collecte', String(coops.length)],
     ['Fournisseurs', String(fournisseurs)],
     ['Stock Emanay', `${kg(stock)} kg`],
     ['Total à payer', `${fcfa(aPayer)} F`],
+    ['Déjà payé', `${fcfa(dejaPaye)} F`],
   ]
+  const parMoyen = MOYENS.map((m) => {
+    const lignes = pay.filter((p) => p.moyen === m)
+    return { m, nb: lignes.length, total: lignes.reduce((a, p) => a + p.montant_fcfa, 0) }
+  })
 
   return (
     <main className="space-y-3 p-3 md:space-y-5 md:p-4">
@@ -67,6 +86,30 @@ export default function Admin() {
                   </tr>
                 )
               })}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section>
+        <h2 className="mb-2 text-base font-extrabold md:text-lg">Paiements par moyen</h2>
+        <div className="overflow-hidden rounded-xl border-2 border-d bg-white md:rounded-2xl">
+          <table className="w-full text-xs md:text-sm">
+            <thead className="bg-d/30 text-left">
+              <tr>
+                <th className="px-2 py-2 font-bold md:px-3">Moyen</th>
+                <th className="px-2 py-2 text-right font-bold md:px-3">Paiements</th>
+                <th className="px-2 py-2 text-right font-bold md:px-3">Montant</th>
+              </tr>
+            </thead>
+            <tbody>
+              {parMoyen.map((r) => (
+                <tr key={r.m} className="border-t border-stone-100">
+                  <td className="px-2 py-2 font-semibold md:px-3">{r.m}</td>
+                  <td className="px-2 py-2 text-right md:px-3">{r.nb}</td>
+                  <td className="px-2 py-2 text-right font-bold md:px-3">{fcfa(r.total)} F</td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
