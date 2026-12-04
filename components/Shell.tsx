@@ -5,6 +5,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import { Wheat, Home as HomeIcon, Package, Users, ShieldCheck, LogOut } from 'lucide-react'
 import { AuthProvider, useAuth } from '@/lib/useAuth'
 import { supabase } from '@/lib/supabase'
+import Cloche from '@/components/Cloche'
 
 const tabs = [
   { href: '/', label: 'Accueil', Icon: HomeIcon },
@@ -49,6 +50,7 @@ function Inner({ children }: { children: React.ReactNode }) {
           <div className="text-lg font-extrabold leading-tight text-g md:text-xl">BUROK RIZ</div>
           <div className="truncate text-[11px] text-stone-500 md:text-xs">par CASA ART S.U.A.R.L</div>
         </div>
+        {role === 'admin' && <Cloche />}
         <button onClick={deconnexion} aria-label="Se déconnecter" className="rounded-full p-2 text-stone-500">
           <LogOut className="h-5 w-5 md:h-6 md:w-6" />
         </button>
