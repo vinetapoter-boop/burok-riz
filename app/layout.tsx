@@ -3,7 +3,7 @@ import type { Metadata, Viewport } from 'next'
 import Shell from '@/components/Shell'
 
 export const metadata: Metadata = {
-  title: 'BUROK RIZ par Burok Senegal',
+  title: 'BUROK RIZ par CASA ART S.U.A.R.L',
   description: 'Gestion du stock de riz et des membres des coopératives',
 }
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover' }

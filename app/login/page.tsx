@@ -36,7 +36,7 @@ export default function Login() {
         </div>
         <div>
           <div className="text-2xl font-extrabold text-g">BUROK RIZ</div>
-          <div className="text-sm text-stone-500">par Burok Senegal</div>
+          <div className="text-sm text-stone-500">par CASA ART S.U.A.R.L</div>
         </div>
       </div>
       <form onSubmit={connexion} className="space-y-3">

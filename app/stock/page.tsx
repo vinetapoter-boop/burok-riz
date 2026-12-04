@@ -5,11 +5,12 @@ import { supabase, type Mouvement } from '@/lib/supabase'
 import { useCoop } from '@/lib/useCoop'
 import { kg, jour } from '@/lib/format'
 
-const champ = 'w-full rounded-xl border-2 border-stone-300 bg-white px-4 py-3 text-lg outline-none focus:border-g'
+const champ = 'w-full rounded-lg border-2 border-stone-300 bg-white px-3 py-2 text-sm outline-none focus:border-g md:rounded-xl md:px-4 md:py-3 md:text-lg'
 
 export default function Stock() {
-  const { coop, coopId, refresh } = useCoop()
+  const { coops, refresh } = useCoop()
   const [type, setType] = useState<'entrée' | 'sortie'>('entrée')
+  const [zoneId, setZoneId] = useState('')
   const [qte, setQte] = useState('500')
   const [membreId, setMembreId] = useState('')
   const [desc, setDesc] = useState('')
@@ -18,6 +19,9 @@ export default function Stock() {
   const [historique, setHistorique] = useState<Mouvement[]>([])
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null)
+
+  const zone = coops.find((c) => c.id === (zoneId || coops[0]?.id))
+  const coopId = zone?.id ?? ''
 
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get('type') === 'sortie') setType('sortie')
@@ -45,8 +49,9 @@ export default function Stock() {
   }, [charger])
 
   const q = parseInt(qte) || 0
-  const stock = coop?.stock_kg ?? 0
-  const trop = type === 'sortie' && q > stock
+  const stockTotal = coops.reduce((a, c) => a + c.stock_kg, 0)
+  const stockZone = zone?.stock_kg ?? 0
+  const trop = type === 'sortie' && q > stockZone
   const entree = type === 'entrée'
 
   const enregistrer = async () => {
@@ -82,80 +87,109 @@ export default function Stock() {
   }
 
   return (
-    <main className="space-y-4 p-4">
-      <h1 className="text-xl font-extrabold">Stock · {coop?.village ?? '…'}</h1>
-      <p className="text-stone-600">Stock actuel : <b className="text-g">{kg(stock)} kg</b></p>
+    <main className="space-y-3 p-3 md:space-y-4 md:p-4">
+      <h1 className="text-base font-extrabold md:text-xl">Stock Riz Emanay</h1>
+      <p className="text-xs text-stone-600 md:text-base">
+        Stock total : <b className="text-g">{kg(stockTotal)} kg</b>
+        {coops.length > 1 && <> · {zone?.village} : <b className="text-g">{kg(stockZone)} kg</b></>}
+      </p>
 
-      <div className="grid grid-cols-2 rounded-2xl border-2 border-d bg-white p-1">
+      <div className="grid grid-cols-2 rounded-xl border-2 border-d bg-white p-1 md:rounded-2xl">
         {(['entrée', 'sortie'] as const).map((t) => (
           <button
             key={t}
             onClick={() => setType(t)}
-            className={`rounded-xl py-4 text-xl font-extrabold ${type === t ? (t === 'entrée' ? 'bg-g text-white' : 'bg-red-500 text-white') : 'text-stone-500'}`}
+            className={`rounded-lg py-2 text-base font-extrabold md:rounded-xl md:py-4 md:text-xl ${type === t ? (t === 'entrée' ? 'bg-g text-white' : 'bg-red-500 text-white') : 'text-stone-500'}`}
           >
             {t === 'entrée' ? 'Entrée' : 'Sortie'}
           </button>
         ))}
       </div>
 
-      <div>
-        <label htmlFor="q" className="font-bold">Quantité</label>
-        <div className="mt-1 flex items-baseline rounded-2xl border-2 border-d bg-white px-4 py-2">
-          <input id="q" inputMode="numeric" value={qte} onChange={(e) => setQte(e.target.value.replace(/\D/g, ''))} placeholder="500" className="w-full bg-transparent text-6xl font-extrabold text-g outline-none" />
-          <span className="text-3xl font-bold text-stone-400">kg</span>
+      {coops.length > 1 && (
+        <div>
+          <label htmlFor="z" className="text-sm font-bold md:text-base">Zone</label>
+          <select id="z" value={zone?.id ?? ''} onChange={(e) => { setZoneId(e.target.value); setMembreId('') }} className={`${champ} mt-1`}>
+            {coops.map((c) => <option key={c.id} value={c.id}>{c.village}</option>)}
+          </select>
         </div>
-        {trop && <p className="mt-1 font-semibold text-red-600">Sortie supérieure au stock ({kg(stock)} kg). Réduisez la quantité.</p>}
+      )}
+
+      <div>
+        <label htmlFor="q" className="text-sm font-bold md:text-base">Quantité</label>
+        <div className="mt-1 flex items-baseline rounded-xl border-2 border-d bg-white px-3 py-1 md:rounded-2xl md:px-4 md:py-2">
+          <input id="q" inputMode="numeric" value={qte} onChange={(e) => setQte(e.target.value.replace(/\D/g, ''))} placeholder="500" className="w-full bg-transparent text-4xl font-extrabold text-g outline-none md:text-6xl" />
+          <span className="text-xl font-bold text-stone-400 md:text-3xl">kg</span>
+        </div>
+        {trop && <p className="mt-1 text-sm font-semibold text-red-600">Sortie supérieure au stock ({kg(stockZone)} kg). Réduisez la quantité.</p>}
       </div>
 
       <div>
-        <label htmlFor="m" className="font-bold">Membre</label>
+        <label htmlFor="m" className="text-sm font-bold md:text-base">Fournisseur</label>
         <select id="m" value={membreId} onChange={(e) => setMembreId(e.target.value)} className={`${champ} mt-1`}>
-          <option value="">Aucun membre</option>
+          <option value="">Aucun fournisseur</option>
           {membres.map((m) => <option key={m.id} value={m.id}>{m.nom_complet}</option>)}
         </select>
       </div>
 
       <div>
-        <label htmlFor="d" className="font-bold">Description</label>
-        <input id="d" value={desc} onChange={(e) => setDesc(e.target.value)} placeholder="Ex: Récolte parcelle Nord" className={`${champ} mt-1`} />
+        <label htmlFor="d" className="text-sm font-bold md:text-base">Description</label>
+        <input id="d" value={desc} onChange={(e) => setDesc(e.target.value)} placeholder="Ex: Livraison parcelle Nord" className={`${champ} mt-1`} />
       </div>
 
-      <label className="block cursor-pointer rounded-2xl border-2 border-dashed border-g bg-white/60 p-5 text-center font-bold text-g">
+      <label className="block cursor-pointer rounded-xl border-2 border-dashed border-g bg-white/60 p-3 text-center text-sm font-bold text-g md:rounded-2xl md:p-5 md:text-base">
         <input type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => setPhoto(e.target.files?.[0] ?? null)} />
         {apercu ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={apercu} alt="Reçu" className="mx-auto max-h-40 rounded-lg" />
+          <img src={apercu} alt="Reçu" className="mx-auto max-h-32 rounded-lg md:max-h-40" />
         ) : (
           <div className="flex flex-col items-center gap-1">
-            <Camera size={34} />Téléverser photo
-            <span className="text-sm font-normal text-stone-500">Photo du reçu</span>
+            <Camera className="h-6 w-6 md:h-9 md:w-9" />Téléverser photo
+            <span className="text-xs font-normal text-stone-500 md:text-sm">Photo du reçu</span>
           </div>
         )}
       </label>
 
-      {msg && <p role="status" className={`font-semibold ${msg.ok ? 'text-g' : 'text-red-600'}`}>{msg.t}</p>}
+      {msg && <p role="status" className={`text-sm font-semibold ${msg.ok ? 'text-g' : 'text-red-600'}`}>{msg.t}</p>}
 
-      <button onClick={enregistrer} disabled={busy || q <= 0 || trop} className={`w-full rounded-2xl py-6 text-2xl font-extrabold text-white shadow active:scale-95 disabled:opacity-40 ${entree ? 'bg-g' : 'bg-red-500'}`}>
+      <button onClick={enregistrer} disabled={busy || q <= 0 || trop} className={`w-full rounded-xl py-3 text-base font-extrabold text-white shadow active:scale-95 disabled:opacity-40 md:rounded-2xl md:py-6 md:text-2xl ${entree ? 'bg-g' : 'bg-red-500'}`}>
         {busy ? 'Enregistrement…' : `Enregistrer ${q > 0 ? kg(q) + 'kg' : ''}`}
       </button>
 
       <section>
-        <h2 className="mb-2 mt-2 text-lg font-extrabold">Historique</h2>
-        <ul className="space-y-2">
-          {historique.map((s) => (
-            <li key={s.id} className="flex items-center gap-3 rounded-xl border border-stone-200 bg-white px-4 py-3">
-              <span className={`h-3 w-3 shrink-0 rounded-full ${s.type === 'entrée' ? 'bg-g' : 'bg-red-500'}`} />
-              <div className="min-w-0 flex-1">
-                <div className="font-bold">{s.type === 'entrée' ? 'Entrée' : 'Sortie'} {kg(s.quantite_kg)}kg - {s.membres?.nom_complet ?? s.description}</div>
-                <div className="truncate text-xs text-stone-500">{s.membres ? `${s.description ?? ''} · ` : ''}{jour(s.created_at)}</div>
-              </div>
-              {s.photo_url && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={s.photo_url} alt="Reçu" className="h-10 w-10 rounded object-cover" />
+        <h2 className="mb-2 text-base font-extrabold md:text-lg">Historique</h2>
+        <div className="overflow-hidden rounded-xl border-2 border-d bg-white md:rounded-2xl">
+          <table className="w-full table-fixed text-xs md:text-sm">
+            <thead className="bg-d/30 text-left">
+              <tr>
+                <th className="w-[17%] px-2 py-2 font-bold md:px-3">Date</th>
+                <th className="w-[19%] px-2 py-2 font-bold md:px-3">Type</th>
+                <th className="w-[20%] px-2 py-2 text-right font-bold md:px-3">Kg</th>
+                <th className="w-[44%] px-2 py-2 font-bold md:px-3">Détail</th>
+              </tr>
+            </thead>
+            <tbody>
+              {historique.map((s) => (
+                <tr key={s.id} className="border-t border-stone-100 align-top">
+                  <td className="px-2 py-2 md:px-3">{jour(s.created_at)}</td>
+                  <td className={`px-2 py-2 font-bold md:px-3 ${s.type === 'entrée' ? 'text-g' : 'text-red-600'}`}>{s.type === 'entrée' ? 'Entrée' : 'Sortie'}</td>
+                  <td className="px-2 py-2 text-right font-bold md:px-3">{kg(s.quantite_kg)}</td>
+                  <td className="px-2 py-2 md:px-3">
+                    <div className="break-words">{s.membres?.nom_complet ?? s.description ?? '-'}</div>
+                    {s.membres && s.description && <div className="break-words text-[11px] text-stone-500 md:text-xs">{s.description}</div>}
+                    {s.photo_url && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={s.photo_url} alt="Reçu" className="mt-1 h-8 w-8 rounded object-cover" />
+                    )}
+                  </td>
+                </tr>
+              ))}
+              {historique.length === 0 && (
+                <tr><td colSpan={4} className="px-3 py-4 text-stone-500">Aucun mouvement.</td></tr>
               )}
-            </li>
-          ))}
-        </ul>
+            </tbody>
+          </table>
+        </div>
       </section>
     </main>
   )

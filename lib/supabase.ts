@@ -11,10 +11,10 @@ export type Coop = {
   village: string | null
   president: string | null
   telephone: string | null
-  statut_paiement: 'payé' | 'en retard'
-  revenus_fcfa: number
   nb_membres: number
   stock_kg: number
+  kg_livre_total: number
+  total_a_payer: number
 }
 
 export type Mouvement = {

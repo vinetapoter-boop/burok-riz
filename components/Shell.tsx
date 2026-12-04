@@ -9,7 +9,7 @@ import { supabase } from '@/lib/supabase'
 const tabs = [
   { href: '/', label: 'Accueil', Icon: HomeIcon },
   { href: '/stock', label: 'Stock', Icon: Package },
-  { href: '/membres', label: 'Membres', Icon: Users },
+  { href: '/membres', label: 'Fournisseurs', Icon: Users },
   { href: '/admin', label: 'Admin', Icon: ShieldCheck },
 ]
 
@@ -31,7 +31,7 @@ function Inner({ children }: { children: React.ReactNode }) {
   if (!role) {
     return (
       <div className="mx-auto max-w-md space-y-4 p-6">
-        <p className="font-semibold">Votre compte n’est pas encore activé. Contactez Burok Senegal.</p>
+        <p className="font-semibold">Votre compte n’est pas encore activé. Contactez CASA ART S.U.A.R.L.</p>
         <button onClick={deconnexion} className="rounded-xl bg-g px-5 py-3 font-bold text-white">Se déconnecter</button>
       </div>
     )
@@ -40,17 +40,17 @@ function Inner({ children }: { children: React.ReactNode }) {
   const visibles = tabs.filter((t) => t.href !== '/admin' || role === 'admin')
 
   return (
-    <div className="relative mx-auto min-h-screen max-w-md pb-28">
-      <header className="sticky top-0 z-20 flex items-center gap-3 border-b-4 border-d bg-white px-4 py-3">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-g">
-          <Wheat size={28} color="#D4B678" />
+    <div className="relative mx-auto min-h-screen w-full max-w-md overflow-x-clip pb-24 md:pb-28">
+      <header className="sticky top-0 z-20 flex items-center gap-2 border-b-4 border-d bg-white px-3 py-2 md:gap-3 md:px-4 md:py-3">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-g md:h-11 md:w-11 md:rounded-xl">
+          <Wheat className="h-5 w-5 md:h-7 md:w-7" color="#D4B678" />
         </div>
-        <div className="flex-1">
-          <div className="text-xl font-extrabold leading-tight text-g">BUROK RIZ</div>
-          <div className="text-xs text-stone-500">par Burok Senegal</div>
+        <div className="min-w-0 flex-1">
+          <div className="text-lg font-extrabold leading-tight text-g md:text-xl">BUROK RIZ</div>
+          <div className="truncate text-[11px] text-stone-500 md:text-xs">par CASA ART S.U.A.R.L</div>
         </div>
         <button onClick={deconnexion} aria-label="Se déconnecter" className="rounded-full p-2 text-stone-500">
-          <LogOut size={24} />
+          <LogOut className="h-5 w-5 md:h-6 md:w-6" />
         </button>
       </header>
       {children}
@@ -62,10 +62,10 @@ function Inner({ children }: { children: React.ReactNode }) {
               <Link
                 key={href}
                 href={href}
-                className={`flex flex-col items-center gap-1 py-3 text-sm font-bold ${actif ? 'text-g' : 'text-stone-400'}`}
+                className={`flex flex-col items-center gap-0.5 py-2 text-xs font-bold md:gap-1 md:py-3 md:text-sm ${actif ? 'text-g' : 'text-stone-400'}`}
               >
-                <span className={`rounded-full px-5 py-1 ${actif ? 'bg-g/15' : ''}`}>
-                  <Icon size={26} />
+                <span className={`rounded-full px-4 py-0.5 md:px-5 md:py-1 ${actif ? 'bg-g/15' : ''}`}>
+                  <Icon className="h-5 w-5 md:h-[26px] md:w-[26px]" />
                 </span>
                 {label}
               </Link>
