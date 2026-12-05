@@ -15,7 +15,7 @@ export type Coop = {
   stock_kg: number
   kg_livre_total: number
   total_a_payer: number
-    total_paye: number
+  total_paye: number
 }
 
 export type Mouvement = {
